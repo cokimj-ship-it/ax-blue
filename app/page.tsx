@@ -1,3 +1,6 @@
+import { getFaqs } from '@/lib/supabase/faqs';
+import type { FaqRow } from '@/lib/supabase/faqs';
+
 type EnvStatus = {
   label: string;
   value: string;
@@ -13,7 +16,16 @@ function isReady(value: string | undefined) {
   return Boolean(value && value.trim().length > 0);
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  let faqs: FaqRow[] = [];
+  let faqError = '';
+
+  try {
+    faqs = await getFaqs(3);
+  } catch (error) {
+    faqError = error instanceof Error ? error.message : 'FAQ를 불러오지 못했습니다.';
+  }
+
   const statuses: EnvStatus[] = [
     {
       label: 'NEXT_PUBLIC_SUPABASE_URL',
@@ -101,6 +113,38 @@ export default function HomePage() {
             <li>앱 페이지와 Supabase 연동 코드 작성</li>
             <li>Vercel 배포 및 배포 환경 변수 확인</li>
           </ol>
+        </section>
+
+        <section className="panel pad">
+          <div className="eyebrow">Supabase</div>
+          <h2 style={{ margin: '10px 0 8px' }}>연결 확인</h2>
+          <p className="small">
+            `public.faqs` 테이블의 샘플 데이터를 읽어오는지 확인합니다.
+          </p>
+          {faqError ? (
+            <p className="small" style={{ color: '#b42318' }}>
+              {faqError}
+            </p>
+          ) : (
+            <div className="stack" style={{ marginTop: 16 }}>
+              {faqs.length === 0 ? (
+                <p className="small">조회된 FAQ가 없습니다.</p>
+              ) : (
+                faqs.map((faq) => (
+                  <article key={faq.id} className="card">
+                    <div className="tag">{faq.category ?? '미분류'}</div>
+                    <h3 style={{ marginTop: 10 }}>{faq.question ?? '질문 없음'}</h3>
+                    <p>{faq.answer ?? '답변 없음'}</p>
+                    {faq.source ? (
+                      <p className="small" style={{ marginTop: 8 }}>
+                        출처: {faq.source}
+                      </p>
+                    ) : null}
+                  </article>
+                ))
+              )}
+            </div>
+          )}
         </section>
       </div>
     </main>
