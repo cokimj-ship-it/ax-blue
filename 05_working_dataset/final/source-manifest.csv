@@ -1,0 +1,3 @@
+source_origin,source_file,record_count,quality_level,used_in_final,notes
+manual_docs,manual_docs.csv,30,high,Y,reference-answer rows standardized into case-style records; 11 rows have direct answer only and 19 rows have system/manual path guidance
+sample_cases,complaint-answer-samples.csv,20,high,Y,conversation-case rows retained as-is after normalization
